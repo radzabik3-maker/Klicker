@@ -24,7 +24,6 @@
             background-color: #2c3e50;
         }
 
-        /* --- ЛЕПЕСТКИ САКУРЫ --- */
         #petals-container {
             position: absolute;
             top: 0;
@@ -51,7 +50,6 @@
             100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
         }
 
-        /* Главная девушка на фоне */
         #main-girl {
             position: absolute;
             bottom: 0;
@@ -65,10 +63,9 @@
             filter: brightness(1.2) saturate(1.3);
         }
 
-        /* Кнопка клика */
         #click-btn {
             position: absolute;
-            top: 55%; 
+            top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
             width: 120px;
@@ -95,7 +92,30 @@
             100% { transform: translate(-50%, -50%) scale(1); }
         }
 
-        /* --- АНИМАЦИЯ СЕРДЕЧЕК --- */
+        #reward-ad-btn {
+            position: absolute;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            padding: 12px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #4CAF50, #8BC34A);
+            color: white;
+            border: 2px solid #fff;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            transition: 0.3s;
+            animation: pulse 1.5s infinite;
+        }
+
+        #reward-ad-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+            background: linear-gradient(135deg, #45a049, #7cb342);
+        }
+
         .floating-heart {
             position: absolute;
             pointer-events: none;
@@ -108,7 +128,6 @@
             100% { opacity: 0; transform: translate(-50%, -150px) scale(1.5) rotate(var(--rot)); }
         }
 
-        /* UI Счетчики (Слева сверху) */
         #ui-container {
             position: absolute;
             top: 20px;
@@ -136,7 +155,6 @@
             text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
         }
 
-        /* ПРОГРЕСС-БАР (Сверху по центру) */
         #progress-container {
             position: absolute;
             top: 20px;
@@ -175,7 +193,6 @@
             transition: width 0.1s;
         }
 
-        /* Кнопки по бокам */
         .side-btn {
             position: absolute;
             z-index: 20;
@@ -226,7 +243,6 @@
             height: 24px;
             font-size: 16px;
             font-weight: bold;
-            display: flex;
             justify-content: center;
             align-items: center;
             box-shadow: 0 2px 5px rgba(0,0,0,0.3);
@@ -238,7 +254,6 @@
             to { transform: translateY(-5px); }
         }
 
-        /* --- МОДАЛЬНЫЕ ОКНА --- */
         .modal {
             display: none;
             position: absolute;
@@ -277,7 +292,6 @@
             border: none;
         }
 
-        /* Списки наград и улучшений */
         .list-item {
             display: flex;
             align-items: center;
@@ -304,7 +318,6 @@
         .buy-upgrade-btn { background: #2196F3; }
         .buy-upgrade-btn:hover { background: #1976D2; }
 
-        /* --- ГАЛЕРЕЯ --- */
         .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px; }
         .gallery-item { position: relative; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.3); background: #eee; height: 250px; display: flex; justify-content: center; align-items: center; }
         .gallery-item img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s, transform 0.3s; }
@@ -315,12 +328,10 @@
         .buy-btn { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); background: #d4af37; color: white; border: none; padding: 8px 15px; border-radius: 10px; font-weight: bold; cursor: pointer; box-shadow: 0 2px 5px rgba(0,0,0,0.5); width: 80%; display: none; }
         .gallery-item.locked .buy-btn { display: block; }
 
-        /* --- ФУЛЛСКРИН --- */
         #fullscreen-modal { display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0, 0, 0, 0.95); z-index: 999; justify-content: center; align-items: center; cursor: zoom-out; }
         #fullscreen-img { max-width: 95vw; max-height: 95vh; object-fit: contain; border-radius: 10px; box-shadow: 0 0 30px rgba(255, 255, 255, 0.1); cursor: default; animation: zoomIn 0.3s ease; }
         @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-        /* Всплывающие уведомления */
         #toast {
             position: absolute; top: 80px; left: 50%; transform: translateX(-50%);
             background: rgba(0, 0, 0, 0.8); color: white; padding: 15px 30px; border-radius: 30px;
@@ -330,13 +341,9 @@
 </head>
 <body>
 
-    <!-- Контейнер для лепестков -->
     <div id="petals-container"></div>
-
-    <!-- Главная девушка -->
     <img id="main-girl" src="girl1.png" alt="Anime Girl">
 
-    <!-- Прогресс-бар -->
     <div id="progress-container">
         <div class="progress-text">До новой девушки: <span id="progress-text-val">0/1000</span></div>
         <div class="progress-bar-bg">
@@ -344,27 +351,23 @@
         </div>
     </div>
 
-    <!-- Кнопка клика -->
     <button id="click-btn"></button>
+    <button id="reward-ad-btn" onclick="showRewardedAd()">🎁 +1000 монет за рекламу</button>
 
-    <!-- UI Счетчики -->
     <div id="ui-container">
         <div class="stat">Тапы: <span id="tap-count">0</span></div>
         <div class="coins">🪙 Монеты: <span id="coin-count">0</span></div>
         <div class="coins" style="font-size: 14px; color: #666; margin-top: 5px;">Множитель: x<span id="multi-val">1</span></div>
     </div>
 
-    <!-- Боковые кнопки -->
     <button id="gallery-btn" class="side-btn">📖 ГАЛЕРЕЯ</button>
     <button id="upgrades-btn" class="side-btn">🛠 УЛУЧШЕНИЯ</button>
 
-    <!-- Кнопка Наград -->
     <button id="rewards-btn" class="side-btn">
         🎁 Награды
         <span id="reward-badge" style="display: none;">!</span>
     </button>
 
-    <!-- Модальное окно НАГРАД -->
     <div id="rewards-modal" class="modal">
         <div class="modal-content">
             <button class="close-modal" onclick="closeRewards()">×</button>
@@ -373,18 +376,14 @@
         </div>
     </div>
 
-    <!-- Модальное окно УЛУЧШЕНИЙ -->
     <div id="upgrades-modal" class="modal">
         <div class="modal-content">
             <button class="close-modal" onclick="closeUpgrades()">×</button>
             <h2 style="text-align: center; margin: 0 0 20px 0;">🛠 Улучшения</h2>
-            <div id="upgrades-list">
-                <!-- Список генерируется в JS -->
-            </div>
+            <div id="upgrades-list"></div>
         </div>
     </div>
 
-    <!-- Модальное окно ГАЛЕРЕИ -->
     <div id="gallery-modal" class="modal">
         <div class="modal-content">
             <button class="close-modal" onclick="closeGallery()">×</button>
@@ -394,23 +393,20 @@
         </div>
     </div>
 
-    <!-- ФУЛЛСКРИН -->
     <div id="fullscreen-modal" onclick="closeFullscreen()">
         <img id="fullscreen-img" src="" alt="Fullscreen Image" onclick="event.stopPropagation()">
     </div>
 
     <div id="toast"></div>
 
+    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+
     <script>
-        // --- Игровые переменные ---
         let taps = 0;
         let coins = 0;
         let isSwimsuitUnlocked = false;
         const startTime = Date.now();
-        
-        // Улучшения
         let clickMultiplier = 1;
-        let autoClickerLevel = 0;
         let autoClickerInterval = null;
 
         const rewardsData = [
@@ -426,14 +422,11 @@
             { id: 3, src: 'girl5.png', unlocked: false }
         ];
 
-        // --- НАСТРОЙКА УЛУЧШЕНИЙ ---
-        // Множитель: старт 100, множитель цены x3, макс уровень 10 (x1 -> x10)
         const upgradesData = [
-            { id: 'multiplier', name: 'Множитель клика', icon: '✨', desc: 'Увеличивает доход за клик (Макс: x10)', level: 1, baseCost: 100, costMultiplier: 3, maxLevel: 10 },
-            { id: 'autoclicker', name: 'Автокликер', icon: '🤖', desc: 'Пассивный доход каждую секунду', level: 0, baseCost: 500, costMultiplier: 1.4, maxLevel: 99 }
+            { id: 'multiplier', name: 'Множитель клика', icon: '✨', desc: 'Увеличивает доход (Макс: x10)', level: 1, baseCost: 100, costMultiplier: 3, maxLevel: 10 },
+            { id: 'autoclicker', name: 'Автокликер', icon: '🤖', desc: 'Доход каждую секунду', level: 0, baseCost: 500, costMultiplier: 1.4, maxLevel: 99 }
         ];
 
-        // DOM Элементы
         const tapCountEl = document.getElementById('tap-count');
         const coinCountEl = document.getElementById('coin-count');
         const multiValEl = document.getElementById('multi-val');
@@ -441,74 +434,59 @@
         const mainGirl = document.getElementById('main-girl');
         const progressFill = document.getElementById('progress-fill');
         const progressTextVal = document.getElementById('progress-text-val');
-        
         const rewardsModal = document.getElementById('rewards-modal');
         const rewardsListEl = document.getElementById('rewards-list');
         const rewardBadge = document.getElementById('reward-badge');
-        
         const upgradesModal = document.getElementById('upgrades-modal');
         const upgradesListEl = document.getElementById('upgrades-list');
-        
         const galleryModal = document.getElementById('gallery-modal');
         const galleryGrid = document.getElementById('gallery-grid');
-        
         const fullscreenModal = document.getElementById('fullscreen-modal');
         const fullscreenImg = document.getElementById('fullscreen-img');
-        
         const toastEl = document.getElementById('toast');
         const petalsContainer = document.getElementById('petals-container');
 
-        // --- ЛЕПЕСТКИ САКУРЫ ---
         function createPetal() {
             const petal = document.createElement('div');
             petal.classList.add('petal');
-            
             const size = Math.random() * 10 + 10; 
             const left = Math.random() * 100; 
             const duration = Math.random() * 5 + 5; 
             const delay = Math.random() * 5; 
-            
-            petal.style.width = `${size}px`;
-            petal.style.height = `${size}px`;
-            petal.style.left = `${left}vw`;
-            petal.style.animationDuration = `${duration}s`;
-            petal.style.animationDelay = `${delay}s`;
-            
+            petal.style.width = size + 'px';
+            petal.style.height = size + 'px';
+            petal.style.left = left + 'vw';
+            petal.style.animationDuration = duration + 's';
+            petal.style.animationDelay = delay + 's';
             petalsContainer.appendChild(petal);
-            
-            setTimeout(() => petal.remove(), (duration + delay) * 1000);
+            setTimeout(function() { petal.remove(); }, (duration + delay) * 1000);
         }
         setInterval(createPetal, 500); 
 
-        // --- ЛОГИКА КЛИКОВ ---
-        clickBtn.addEventListener('click', (e) => {
+        clickBtn.addEventListener('click', function(e) {
             taps++;
             tapCountEl.innerText = taps;
-
             spawnHeart(e);
 
-            // Монеты за клик: 1 монета за 2 клика * множитель
             if (taps % 2 === 0) {
                 addCoins(1 * clickMultiplier, false); 
             }
 
-            // Прогресс-бар
             let currentProgress = taps % 1000;
             if (taps >= 1000 && isSwimsuitUnlocked) {
-                progressTextVal.innerText = "1000/1000 (Открыто)";
-                progressFill.style.width = "100%";
+                progressTextVal.innerText = '1000/1000 (Открыто)';
+                progressFill.style.width = '100%';
             } else {
-                progressTextVal.innerText = `${currentProgress}/1000`;
-                progressFill.style.width = `${(currentProgress / 1000) * 100}%`;
+                progressTextVal.innerText = currentProgress + '/1000';
+                progressFill.style.width = (currentProgress / 1000) * 100 + '%';
             }
 
-            // Смена девушки на 1000 тапов
             if (taps >= 1000 && !isSwimsuitUnlocked) {
                 isSwimsuitUnlocked = true;
                 mainGirl.src = 'girl2.png'; 
-                showToast("Открыта новая девушка!");
-                progressTextVal.innerText = "1000/1000 (Открыто)";
-                progressFill.style.width = "100%";
+                showToast('Открыта новая девушка!');
+                progressTextVal.innerText = '1000/1000 (Открыто)';
+                progressFill.style.width = '100%';
             }
         });
 
@@ -517,40 +495,35 @@
             heart.classList.add('floating-heart');
             const heartEmojis = ['❤️', '💖', '💕', '💗', '💓'];
             heart.innerText = heartEmojis[Math.floor(Math.random() * heartEmojis.length)];
-            
             const rect = clickBtn.getBoundingClientRect();
             const xOffset = (Math.random() - 0.5) * 80; 
             const yOffset = (Math.random() - 0.5) * 20;
-            
-            heart.style.left = `${rect.left + rect.width / 2 + xOffset}px`;
-            heart.style.top = `${rect.top + rect.height / 2 + yOffset}px`;
-            
+            heart.style.left = (rect.left + rect.width / 2 + xOffset) + 'px';
+            heart.style.top = (rect.top + rect.height / 2 + yOffset) + 'px';
             const size = 20 + Math.random() * 20;
-            heart.style.fontSize = `${size}px`;
-            heart.style.setProperty('--rot', `${(Math.random() - 0.5) * 60}deg`);
-
+            heart.style.fontSize = size + 'px';
+            heart.style.setProperty('--rot', ((Math.random() - 0.5) * 60) + 'deg');
             document.body.appendChild(heart);
-            setTimeout(() => heart.remove(), 1000);
+            setTimeout(function() { heart.remove(); }, 1000);
         }
 
-        function addCoins(amount, showToastMsg = true) {
+        function addCoins(amount, showToastMsg) {
             coins += amount;
             coinCountEl.innerText = coins;
             if (showToastMsg && amount >= 100) {
-                showToast(`Получено +${amount} монет!`);
+                showToast('Получено +' + amount + ' монет!');
             }
         }
 
         function showToast(message) {
             toastEl.innerText = message;
             toastEl.style.opacity = 1;
-            setTimeout(() => { toastEl.style.opacity = 0; }, 3000);
+            setTimeout(function() { toastEl.style.opacity = 0; }, 3000);
         }
 
-        // --- ЛОГИКА УЛУЧШЕНИЙ ---
         function renderUpgrades() {
             upgradesListEl.innerHTML = '';
-            upgradesData.forEach(upg => {
+            upgradesData.forEach(function(upg) {
                 let currentCost = 0;
                 let canAfford = false;
                 let isMax = false;
@@ -559,7 +532,6 @@
                     if (upg.level >= upg.maxLevel) {
                         isMax = true;
                     } else {
-                        // Цена: 100 * (3 ^ (уровень - 1))
                         currentCost = Math.floor(upg.baseCost * Math.pow(upg.costMultiplier, upg.level - 1));
                         canAfford = coins >= currentCost;
                     }
@@ -569,42 +541,25 @@
                 }
                 
                 const itemDiv = document.createElement('div');
-                itemDiv.className = `list-item ${canAfford ? 'ready' : ''}`;
-                
-                let levelText = upg.id === 'multiplier' ? `x${clickMultiplier}` : `Ур. ${upg.level} (${upg.level} мон/сек)`;
-                
+                itemDiv.className = 'list-item ' + (canAfford ? 'ready' : '');
+                let levelText = upg.id === 'multiplier' ? 'x' + clickMultiplier : 'Ур. ' + upg.level + ' (' + upg.level + ' мон/сек)';
                 let buttonHTML = '';
+                
                 if (isMax) {
-                    buttonHTML = `<button class="action-btn disabled">MAX</button>`;
+                    buttonHTML = '<button class="action-btn disabled">MAX</button>';
                 } else {
-                    buttonHTML = `<button class="action-btn buy-upgrade-btn ${canAfford ? '' : 'disabled'}" 
-                                    onclick="buyUpgrade('${upg.id}')">
-                                    ${currentCost} 🪙
-                                </button>`;
+                    buttonHTML = '<button class="action-btn buy-upgrade-btn ' + (canAfford ? '' : 'disabled') + '" onclick="buyUpgrade(\'' + upg.id + '\')">' + currentCost + ' 🪙</button>';
                 }
 
-                itemDiv.innerHTML = `
-                    <div class="item-info">
-                        <span class="item-icon">${upg.icon}</span>
-                        <div>
-                            <div>${upg.name}</div>
-                            <div class="item-desc">${upg.desc} <br> <b>Текущий:</b> ${levelText}</div>
-                        </div>
-                    </div>
-                    <div>
-                        ${buttonHTML}
-                    </div>
-                `;
+                itemDiv.innerHTML = '<div class="item-info"><span class="item-icon">' + upg.icon + '</span><div><div>' + upg.name + '</div><div class="item-desc">' + upg.desc + '<br><b>Текущий:</b> ' + levelText + '</div></div></div><div>' + buttonHTML + '</div>';
                 upgradesListEl.appendChild(itemDiv);
             });
         }
 
         window.buyUpgrade = function(id) {
-            const upg = upgradesData.find(u => u.id === id);
-            
-            // Проверка на максимум для множителя
+            const upg = upgradesData.find(function(u) { return u.id === id; });
             if (upg.id === 'multiplier' && upg.level >= upg.maxLevel) {
-                showToast("Достигнут максимальный множитель!");
+                showToast('Достигнут максимальный множитель!');
                 return;
             }
 
@@ -621,44 +576,41 @@
                 upg.level++;
                 
                 if (id === 'multiplier') {
-                    clickMultiplier = upg.level; // Уровень 1 = x1, уровень 2 = x2 ... уровень 10 = x10
+                    clickMultiplier = upg.level;
                     multiValEl.innerText = clickMultiplier;
-                    showToast(`Множитель улучшен до x${clickMultiplier}!`);
+                    showToast('Множитель улучшен до x' + clickMultiplier + '!');
                 } else if (id === 'autoclicker') {
                     startAutoClicker();
-                    showToast(`Автокликер улучшен до Ур. ${upg.level}!`);
+                    showToast('Автокликер улучшен до Ур. ' + upg.level + '!');
                 }
-                
                 renderUpgrades(); 
             } else {
-                showToast("Недостаточно монет!");
+                showToast('Недостаточно монет!');
             }
         }
 
         function startAutoClicker() {
             if (autoClickerInterval) clearInterval(autoClickerInterval);
-            const lvl = upgradesData.find(u => u.id === 'autoclicker').level;
+            const lvl = upgradesData.find(function(u) { return u.id === 'autoclicker'; }).level;
             if (lvl > 0) {
-                autoClickerInterval = setInterval(() => {
+                autoClickerInterval = setInterval(function() {
                     addCoins(lvl, false);
                 }, 1000);
             }
         }
 
-        // --- ЛОГИКА ВРЕМЕНИ И НАГРАД ---
         function formatTime(seconds) {
             const m = Math.floor(seconds / 60);
             const s = seconds % 60;
-            return `${m}:${s < 10 ? '0' : ''}${s}`;
+            return m + ':' + (s < 10 ? '0' : '') + s;
         }
 
         function updateRewardsUI() {
             const elapsedSeconds = Math.floor((Date.now() - startTime) / 1000);
             let hasReadyRewards = false;
-            
             rewardsListEl.innerHTML = '';
 
-            rewardsData.forEach((reward, index) => {
+            rewardsData.forEach(function(reward, index) {
                 const requiredSeconds = reward.time * 60;
                 const timeLeft = requiredSeconds - elapsedSeconds;
                 const isReady = timeLeft <= 0 && !reward.claimed;
@@ -666,27 +618,18 @@
                 if (isReady) hasReadyRewards = true;
 
                 const itemDiv = document.createElement('div');
-                itemDiv.className = `list-item ${isReady ? 'ready' : ''}`;
+                itemDiv.className = 'list-item ' + (isReady ? 'ready' : '');
                 
                 let actionHTML = '';
                 if (reward.claimed) {
-                    actionHTML = `<span style="color: #4CAF50; font-weight: bold;">✅ Получено</span>`;
+                    actionHTML = '<span style="color: #4CAF50; font-weight: bold;">✅ Получено</span>';
                 } else if (isReady) {
-                    actionHTML = `<button class="action-btn" onclick="claimReward(${index})">Забрать</button>`;
+                    actionHTML = '<button class="action-btn" onclick="claimReward(' + index + ')">Забрать</button>';
                 } else {
-                    actionHTML = `<span style="color: #666; font-weight: normal;">Осталось: ${formatTime(timeLeft)}</span>`;
+                    actionHTML = '<span style="color: #666; font-weight: normal;">Осталось: ' + formatTime(timeLeft) + '</span>';
                 }
 
-                itemDiv.innerHTML = `
-                    <div class="item-info">
-                        <span class="item-icon">🎁</span>
-                        <div>
-                            <div>${reward.coins} монет</div>
-                            <div class="item-desc">За ${reward.time} минут игры</div>
-                        </div>
-                    </div>
-                    <div>${actionHTML}</div>
-                `;
+                itemDiv.innerHTML = '<div class="item-info"><span class="item-icon">🎁</span><div><div>' + reward.coins + ' монет</div><div class="item-desc">За ' + reward.time + ' минут игры</div></div></div><div>' + actionHTML + '</div>';
                 rewardsListEl.appendChild(itemDiv);
             });
 
@@ -703,20 +646,19 @@
             }
         }
 
-        // --- УПРАВЛЕНИЕ ОКНАМИ ---
-        document.getElementById('rewards-btn').addEventListener('click', () => {
+        document.getElementById('rewards-btn').addEventListener('click', function() {
             rewardsModal.style.display = 'flex';
             updateRewardsUI();
         });
         window.closeRewards = function() { rewardsModal.style.display = 'none'; }
 
-        document.getElementById('upgrades-btn').addEventListener('click', () => {
+        document.getElementById('upgrades-btn').addEventListener('click', function() {
             upgradesModal.style.display = 'flex';
             renderUpgrades(); 
         });
         window.closeUpgrades = function() { upgradesModal.style.display = 'none'; }
 
-        document.getElementById('gallery-btn').addEventListener('click', () => {
+        document.getElementById('gallery-btn').addEventListener('click', function() {
             galleryModal.style.display = 'flex';
             renderGallery(); 
         });
@@ -728,30 +670,22 @@
         }
         window.closeFullscreen = function() {
             fullscreenModal.style.display = 'none';
-            setTimeout(() => { fullscreenImg.src = ''; }, 300);
+            setTimeout(function() { fullscreenImg.src = ''; }, 300);
         }
 
-        // Закрытие по клику вне окна
-        window.addEventListener('click', (e) => {
+        window.addEventListener('click', function(e) {
             if (e.target === rewardsModal) closeRewards();
             if (e.target === upgradesModal) closeUpgrades();
             if (e.target === galleryModal) closeGallery();
         });
 
-        // --- ЛОГИКА ГАЛЕРЕИ ---
         function renderGallery() {
             galleryGrid.innerHTML = '';
-            galleryData.forEach((item, index) => {
+            galleryData.forEach(function(item, index) {
                 const itemDiv = document.createElement('div');
-                itemDiv.className = `gallery-item ${item.unlocked ? '' : 'locked'}`;
-                
-                const clickAction = item.unlocked ? `onclick="openFullscreen('${item.src}')"` : '';
-
-                itemDiv.innerHTML = `
-                    <img src="${item.src}" alt="Gallery Image" ${clickAction}>
-                    <div class="heart-overlay">💖</div>
-                    ${!item.unlocked ? `<button class="buy-btn" onclick="buyImage(${index})">Открыть (1500 🪙)</button>` : ''}
-                `;
+                itemDiv.className = 'gallery-item ' + (item.unlocked ? '' : 'locked');
+                const clickAction = item.unlocked ? 'onclick="openFullscreen(\'' + item.src + '\')"' : '';
+                itemDiv.innerHTML = '<img src="' + item.src + '" alt="Gallery Image" ' + clickAction + '><div class="heart-overlay">💖</div>' + (!item.unlocked ? '<button class="buy-btn" onclick="buyImage(' + index + ')">Открыть (1500 🪙)</button>' : '');
                 galleryGrid.appendChild(itemDiv);
             });
         }
@@ -762,21 +696,49 @@
                 coinCountEl.innerText = coins;
                 galleryData[index].unlocked = true;
                 renderGallery();
-                showToast("Девушка успешно открыта!");
+                showToast('Девушка успешно открыта!');
             } else {
-                showToast("Недостаточно монет!");
+                showToast('Недостаточно монет!');
             }
         }
 
-        // Инициализация
+        function initVK() {
+            if (typeof vkBridge !== 'undefined') {
+                vkBridge.send('VKWebAppInit');
+                setTimeout(function() {
+                    vkBridge.send('VKWebAppShowBannerAd', { banner_location: 'bottom' }).catch(function(){});
+                }, 1000);
+            }
+        }
+
+        window.showRewardedAd = function() {
+            if (typeof vkBridge !== 'undefined') {
+                vkBridge.send('VKWebAppCheckNativeAds', { ad_format: 'reward' })
+                .then(function(data) {
+                    if (data.result) {
+                        return vkBridge.send('VKWebAppShowNativeAds', { ad_format: 'reward' });
+                    } else {
+                        showToast('Реклама временно недоступна.');
+                    }
+                })
+                .then(function(data) {
+                    if (data && data.result) {
+                        addCoins(1000, true);
+                        showToast('Спасибо за просмотр! +1000 монет.');
+                    }
+                })
+                .catch(function() {
+                    showToast('Не удалось загрузить рекламу.');
+                });
+            } else {
+                addCoins(1000, true);
+                showToast('(Тест) Вы получили 1000 монет!');
+            }
+        }
+
         updateRewardsUI();
         renderUpgrades();
+        initVK();
     </script>
-    <script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
-<script>
-    if (typeof vkBridge !== 'undefined') {
-        vkBridge.send('VKWebAppInit');
-    }
-</script>
 </body>
 </html>
