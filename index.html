@@ -568,12 +568,12 @@
                 let buttonHTML = '';
                 
                 if (isMax) {
-                    buttonHTML = `<button class="action-btn disabled">MAX</button>`;
+                    buttonHTML = '<button class="action-btn disabled">MAX</button>';
                 } else {
-                    buttonHTML = `<button class="action-btn buy-upgrade-btn ${canAfford ? '' : 'disabled'}" onclick="buyUpgrade('${upg.id}')">${currentCost} 🪙</button>`;
+                    buttonHTML = '<button class="action-btn buy-upgrade-btn ' + (canAfford ? '' : 'disabled') + '" onclick="buyUpgrade(&#39;' + upg.id + '&#39;)">' + currentCost + ' 🪙</button>';
                 }
 
-                itemDiv.innerHTML = `<div class="item-info"><span class="item-icon">${upg.icon}</span><div><div>${upg.name}</div><div class="item-desc">${upg.desc}<br><b>Текущий:</b> ${levelText}</div></div></div><div>${buttonHTML}</div>`;
+                itemDiv.innerHTML = '<div class="item-info"><span class="item-icon">' + upg.icon + '</span><div><div>' + upg.name + '</div><div class="item-desc">' + upg.desc + '<br><b>Текущий:</b> ' + levelText + '</div></div></div><div>' + buttonHTML + '</div>';
                 upgradesListEl.appendChild(itemDiv);
             });
         }
@@ -645,14 +645,14 @@
                 
                 let actionHTML = '';
                 if (reward.claimed) {
-                    actionHTML = `<span style="color: #4CAF50; font-weight: bold;">✅ Получено</span>`;
+                    actionHTML = '<span style="color: #4CAF50; font-weight: bold;">✅ Получено</span>';
                 } else if (isReady) {
-                    actionHTML = `<button class="action-btn" onclick="claimReward(${index})">Забрать</button>`;
+                    actionHTML = '<button class="action-btn" onclick="claimReward(' + index + ')">Забрать</button>';
                 } else {
-                    actionHTML = `<span style="color: #666; font-weight: normal;">Осталось: ${formatTime(timeLeft)}</span>`;
+                    actionHTML = '<span style="color: #666; font-weight: normal;">Осталось: ' + formatTime(timeLeft) + '</span>';
                 }
 
-                itemDiv.innerHTML = `<div class="item-info"><span class="item-icon">🎁</span><div><div>${reward.coins} монет</div><div class="item-desc">За ${reward.time} минут игры</div></div></div><div>${actionHTML}</div>`;
+                itemDiv.innerHTML = '<div class="item-info"><span class="item-icon">🎁</span><div><div>' + reward.coins + ' монет</div><div class="item-desc">За ' + reward.time + ' минут игры</div></div></div><div>' + actionHTML + '</div>';
                 rewardsListEl.appendChild(itemDiv);
             });
 
@@ -708,8 +708,15 @@
             galleryData.forEach(function(item, index) {
                 const itemDiv = document.createElement('div');
                 itemDiv.className = 'gallery-item ' + (item.unlocked ? '' : 'locked');
-                const clickAction = item.unlocked ? `onclick="openFullscreen('${item.src}')"` : '';
-                itemDiv.innerHTML = `<img src="${item.src}" alt="Gallery Image" ${clickAction}><div class="heart-overlay">💖</div>${!item.unlocked ? `<button class="buy-btn" onclick="buyImage(${index})">Открыть (1500 🪙)</button>` : ''}`;
+                let clickAction = '';
+                if (item.unlocked) {
+                    clickAction = 'onclick="openFullscreen(&#39;' + item.src + '&#39;)"';
+                }
+                let buyBtn = '';
+                if (!item.unlocked) {
+                    buyBtn = '<button class="buy-btn" onclick="buyImage(' + index + ')">Открыть (1500 🪙)</button>';
+                }
+                itemDiv.innerHTML = '<img src="' + item.src + '" alt="Gallery Image" ' + clickAction + '><div class="heart-overlay">💖</div>' + buyBtn;
                 galleryGrid.appendChild(itemDiv);
             });
         }
@@ -775,8 +782,6 @@
             }
         }
 
-        // --- ЛОГИКА СОХРАНЕНИЯ И ЗАГРУЗКИ ---
-        
         function saveGame() {
             const gameState = {
                 taps: taps,
@@ -785,22 +790,19 @@
                 clickMultiplier: clickMultiplier,
                 startTime: startTime,
                 nextAdAvailableTime: nextAdAvailableTime,
-                upgradesData: upgradesData.map(u => ({ id: u.id, level: u.level })),
-                galleryData: galleryData.map(g => ({ id: g.id, unlocked: g.unlocked })),
-                rewardsData: rewardsData.map(r => ({ time: r.time, claimed: r.claimed }))
+                upgradesData: upgradesData.map(function(u) { return { id: u.id, level: u.level }; }),
+                galleryData: galleryData.map(function(g) { return { id: g.id, unlocked: g.unlocked }; }),
+                rewardsData: rewardsData.map(function(r) { return { time: r.time, claimed: r.claimed }; })
             };
             
             const stateString = JSON.stringify(gameState);
-            
-            // Локальное сохранение (для браузера)
             localStorage.setItem('anime_clicker_save', stateString);
             
-            // Облачное сохранение ВКонтакте
             if (typeof vkBridge !== 'undefined') {
                 vkBridge.send('VKWebAppStorageSet', {
                     key: 'anime_clicker_save',
                     value: stateString
-                }).catch(e => console.log('VK save error', e));
+                }).catch(function(e) { console.log('VK save error', e); });
             }
         }
 
@@ -812,11 +814,11 @@
             
             if (typeof vkBridge !== 'undefined') {
                 vkBridge.send('VKWebAppStorageGet', { keys: ['anime_clicker_save'] })
-                .then(data => {
+                .then(function(data) {
                     if (data.keys && data.keys[0] && data.keys[0].value) {
                         parseAndApplySave(data.keys[0].value);
                     }
-                }).catch(e => console.log('VK load error', e));
+                }).catch(function(e) { console.log('VK load error', e); });
             }
         }
 
@@ -831,27 +833,26 @@
                 if (state.nextAdAvailableTime !== undefined) nextAdAvailableTime = state.nextAdAvailableTime;
                 
                 if (state.upgradesData) {
-                    state.upgradesData.forEach(savedUpg => {
-                        const upg = upgradesData.find(u => u.id === savedUpg.id);
+                    state.upgradesData.forEach(function(savedUpg) {
+                        const upg = upgradesData.find(function(u) { return u.id === savedUpg.id; });
                         if (upg) upg.level = savedUpg.level;
                     });
                 }
                 
                 if (state.galleryData) {
-                    state.galleryData.forEach(savedGal => {
-                        const gal = galleryData.find(g => g.id === savedGal.id);
+                    state.galleryData.forEach(function(savedGal) {
+                        const gal = galleryData.find(function(g) { return g.id === savedGal.id; });
                         if (gal) gal.unlocked = savedGal.unlocked;
                     });
                 }
                 
                 if (state.rewardsData) {
-                    state.rewardsData.forEach(savedRew => {
-                        const rew = rewardsData.find(r => r.time === savedRew.time);
+                    state.rewardsData.forEach(function(savedRew) {
+                        const rew = rewardsData.find(function(r) { return r.time === savedRew.time; });
                         if (rew) rew.claimed = savedRew.claimed;
                     });
                 }
                 
-                // Обновляем интерфейс после загрузки
                 updateUIFromState();
             } catch (e) {
                 console.error('Save parse error', e);
@@ -877,33 +878,29 @@
             renderGallery();
             updateRewardsUI();
             
-            const acLevel = upgradesData.find(u => u.id === 'autoclicker').level;
+            const acLevel = upgradesData.find(function(u) { return u.id === 'autoclicker'; }).level;
             if (acLevel > 0) {
                 startAutoClicker();
             }
         }
 
-        // Автосохранение каждые 5 секунд
         setInterval(saveGame, 5000);
-        
-        // Сохранение при закрытии вкладки
         window.addEventListener('beforeunload', saveGame);
 
         function initVK() {
             if (typeof vkBridge !== 'undefined') {
-                vkBridge.send('VKWebAppInit').then(() => {
-                    loadGame(); // Загружаем данные после инициализации ВК
+                vkBridge.send('VKWebAppInit').then(function() {
+                    loadGame(); 
                     setTimeout(function() {
                         vkBridge.send('VKWebAppShowBannerAd', { banner_location: 'bottom' }).catch(function(){});
                     }, 1000);
                 });
             } else {
-                loadGame(); // Загружаем локальные данные, если не в ВК
+                loadGame(); 
             }
         }
 
-        // Запуск игры
-        updateUIFromState(); // Показываем дефолтный UI до загрузки
+        updateUIFromState(); 
         initVK();
     </script>
 </body>
