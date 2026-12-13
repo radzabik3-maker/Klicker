@@ -423,7 +423,7 @@
         let taps = 0;
         let coins = 0;
         let isSwimsuitUnlocked = false;
-        const startTime = Date.now();
+        let startTime = Date.now();
         let clickMultiplier = 1;
         let autoClickerInterval = null;
         
@@ -606,6 +606,7 @@
                     showToast('Автокликер улучшен до Ур. ' + upg.level + '!');
                 }
                 renderUpgrades(); 
+                saveGame();
             } else {
                 showToast('Недостаточно монет!');
             }
@@ -665,6 +666,7 @@
                 rewardsData[index].claimed = true;
                 addCoins(rewardsData[index].coins, true);
                 updateRewardsUI();
+                saveGame();
             }
         }
 
@@ -719,6 +721,7 @@
                 galleryData[index].unlocked = true;
                 renderGallery();
                 showToast('Девушка успешно открыта!');
+                saveGame();
             } else {
                 showToast('Недостаточно монет!');
             }
@@ -737,15 +740,6 @@
                 rewardAdBtn.classList.remove('cooldown');
             }
         }, 1000);
-
-        function initVK() {
-            if (typeof vkBridge !== 'undefined') {
-                vkBridge.send('VKWebAppInit');
-                setTimeout(function() {
-                    vkBridge.send('VKWebAppShowBannerAd', { banner_location: 'bottom' }).catch(function(){});
-                }, 1000);
-            }
-        }
 
         window.showRewardedAd = function() {
             if (Date.now() < nextAdAvailableTime) {
@@ -767,6 +761,7 @@
                         addCoins(1000, true);
                         showToast('Спасибо за просмотр! +1000 монет.');
                         nextAdAvailableTime = Date.now() + AD_COOLDOWN_MS;
+                        saveGame();
                     }
                 })
                 .catch(function() {
@@ -776,11 +771,139 @@
                 addCoins(1000, true);
                 showToast('(Тест) Вы получили 1000 монет!');
                 nextAdAvailableTime = Date.now() + AD_COOLDOWN_MS;
+                saveGame();
             }
         }
 
-        updateRewardsUI();
-        renderUpgrades();
+        // --- ЛОГИКА СОХРАНЕНИЯ И ЗАГРУЗКИ ---
+        
+        function saveGame() {
+            const gameState = {
+                taps: taps,
+                coins: coins,
+                isSwimsuitUnlocked: isSwimsuitUnlocked,
+                clickMultiplier: clickMultiplier,
+                startTime: startTime,
+                nextAdAvailableTime: nextAdAvailableTime,
+                upgradesData: upgradesData.map(u => ({ id: u.id, level: u.level })),
+                galleryData: galleryData.map(g => ({ id: g.id, unlocked: g.unlocked })),
+                rewardsData: rewardsData.map(r => ({ time: r.time, claimed: r.claimed }))
+            };
+            
+            const stateString = JSON.stringify(gameState);
+            
+            // Локальное сохранение (для браузера)
+            localStorage.setItem('anime_clicker_save', stateString);
+            
+            // Облачное сохранение ВКонтакте
+            if (typeof vkBridge !== 'undefined') {
+                vkBridge.send('VKWebAppStorageSet', {
+                    key: 'anime_clicker_save',
+                    value: stateString
+                }).catch(e => console.log('VK save error', e));
+            }
+        }
+
+        function loadGame() {
+            const localSave = localStorage.getItem('anime_clicker_save');
+            if (localSave) {
+                parseAndApplySave(localSave);
+            }
+            
+            if (typeof vkBridge !== 'undefined') {
+                vkBridge.send('VKWebAppStorageGet', { keys: ['anime_clicker_save'] })
+                .then(data => {
+                    if (data.keys && data.keys[0] && data.keys[0].value) {
+                        parseAndApplySave(data.keys[0].value);
+                    }
+                }).catch(e => console.log('VK load error', e));
+            }
+        }
+
+        function parseAndApplySave(jsonStr) {
+            try {
+                const state = JSON.parse(jsonStr);
+                if (state.taps !== undefined) taps = state.taps;
+                if (state.coins !== undefined) coins = state.coins;
+                if (state.isSwimsuitUnlocked !== undefined) isSwimsuitUnlocked = state.isSwimsuitUnlocked;
+                if (state.clickMultiplier !== undefined) clickMultiplier = state.clickMultiplier;
+                if (state.startTime !== undefined) startTime = state.startTime;
+                if (state.nextAdAvailableTime !== undefined) nextAdAvailableTime = state.nextAdAvailableTime;
+                
+                if (state.upgradesData) {
+                    state.upgradesData.forEach(savedUpg => {
+                        const upg = upgradesData.find(u => u.id === savedUpg.id);
+                        if (upg) upg.level = savedUpg.level;
+                    });
+                }
+                
+                if (state.galleryData) {
+                    state.galleryData.forEach(savedGal => {
+                        const gal = galleryData.find(g => g.id === savedGal.id);
+                        if (gal) gal.unlocked = savedGal.unlocked;
+                    });
+                }
+                
+                if (state.rewardsData) {
+                    state.rewardsData.forEach(savedRew => {
+                        const rew = rewardsData.find(r => r.time === savedRew.time);
+                        if (rew) rew.claimed = savedRew.claimed;
+                    });
+                }
+                
+                // Обновляем интерфейс после загрузки
+                updateUIFromState();
+            } catch (e) {
+                console.error('Save parse error', e);
+            }
+        }
+
+        function updateUIFromState() {
+            tapCountEl.innerText = taps;
+            coinCountEl.innerText = coins;
+            multiValEl.innerText = clickMultiplier;
+            
+            if (isSwimsuitUnlocked) {
+                mainGirl.src = 'girl2.png';
+                progressTextVal.innerText = '1000/1000 (Открыто)';
+                progressFill.style.width = '100%';
+            } else {
+                let currentProgress = taps % 1000;
+                progressTextVal.innerText = currentProgress + '/1000';
+                progressFill.style.width = (currentProgress / 1000) * 100 + '%';
+            }
+            
+            renderUpgrades();
+            renderGallery();
+            updateRewardsUI();
+            
+            const acLevel = upgradesData.find(u => u.id === 'autoclicker').level;
+            if (acLevel > 0) {
+                startAutoClicker();
+            }
+        }
+
+        // Автосохранение каждые 5 секунд
+        setInterval(saveGame, 5000);
+        
+        // Сохранение при закрытии вкладки
+        window.addEventListener('beforeunload', saveGame);
+
+        function initVK() {
+            if (typeof vkBridge !== 'undefined') {
+                vkBridge.send('VKWebAppInit').then(() => {
+                    loadGame(); // Загружаем данные после инициализации ВК
+                    setTimeout(function() {
+                        vkBridge.send('VKWebAppShowBannerAd', { banner_location: 'bottom' }).catch(function(){});
+                    }, 1000);
+                });
+            } else {
+                loadGame(); // Загружаем локальные данные, если не в ВК
+            }
+        }
+
+        // Запуск игры
+        updateUIFromState(); // Показываем дефолтный UI до загрузки
         initVK();
     </script>
 </body>
